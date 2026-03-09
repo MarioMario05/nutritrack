@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NutriTrack">
+<meta name="theme-color" content="#0d0d0d">
+<title>NutriTrack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --bg2: #161616;
+    --bg3: #1f1f1f;
+    --bg4: #2a2a2a;
+    --border: #2e2e2e;
+    --text: #f0f0f0;
+    --text2: #888;
+    --text3: #555;
+    --accent: #c8f060;
+    --accent2: #a8d040;
+    --red: #ff5555;
+    --orange: #ffaa44;
+    --blue: #60b8ff;
+    --purple: #b088ff;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    padding-top: var(--safe-top);
+  }
+
+  /* NAV */
+  .nav {
+    position: fixed;
+    bottom: 0;
+    left: 0; right: 0;
+    background: rgba(13,13,13,0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 8px 0 calc(8px + var(--safe-bottom));
+    z-index: 100;
+  }
+  .nav-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 4px;
+    background: none;
+    border: none;
+    color: var(--text3);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .nav-btn.active { color: var(--accent); }
+  .nav-btn svg { width: 22px; height: 22px; }
+
+  /* SCREENS */
+  .screen {
+    display: none;
+    padding: 20px 16px calc(90px + var(--safe-bottom));
+    min-height: 100vh;
+  }
+  .screen.active { display: block; }
+
+  /* HEADER */
+  .screen-header {
+    margin-bottom: 24px;
+  }
+  .screen-title {
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+  }
+  .screen-sub {
+    color: var(--text2);
+    font-size: 14px;
+    margin-top: 4px;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text2);
+    margin-bottom: 12px;
+  }
+
+  /* DASHBOARD */
+  .date-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .date-nav-btn {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .date-label {
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  .calorie-ring-wrap {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 4px 0 8px;
+  }
+  .calorie-ring {
+    flex-shrink: 0;
+    position: relative;
+    width: 120px; height: 120px;
+  }
+  .calorie-ring svg { transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: var(--bg4); stroke-width: 10; }
+  .ring-fill { fill: none; stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 0.6s ease; }
+  .ring-center {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+  .ring-kcal { font-size: 22px; font-weight: 600; line-height: 1; }
+  .ring-label { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+  .calorie-info { flex: 1; }
+  .cal-row { margin-bottom: 8px; }
+  .cal-row-label { font-size: 12px; color: var(--text2); }
+  .cal-row-val { font-size: 18px; font-weight: 600; }
+  .cal-status {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    margin-top: 4px;
+  }
+  .status-deficit { background: rgba(200,240,96,0.15); color: var(--accent); }
+  .status-surplus { background: rgba(255,85,85,0.15); color: var(--red); }
+  .status-balanced { background: rgba(96,184,255,0.15); color: var(--blue); }
+
+  /* MACROS */
+  .macro-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .macro-item {
+    background: var(--bg3);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+  }
+  .macro-name { font-size: 11px; color: var(--text2); margin-bottom: 4px; }
+  .macro-val { font-size: 20px; font-weight: 600; font-family: 'DM Mono', monospace; }
+  .macro-val span { font-size: 12px; font-weight: 400; color: var(--text2); }
+  .macro-bar-bg { background: var(--bg4); border-radius: 4px; height: 4px; margin-top: 8px; overflow: hidden; }
+  .macro-bar { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+
+  /* MEALS */
+  .meal-section { margin-bottom: 16px; }
+  .meal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .meal-name { font-size: 15px; font-weight: 500; }
+  .meal-kcal { font-size: 13px; color: var(--text2); font-family: 'DM Mono', monospace; }
+  .food-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .food-item:last-child { border-bottom: none; }
+  .food-name { font-size: 14px; font-weight: 500; }
+  .food-brand { font-size: 12px; color: var(--text2); }
+  .food-right { text-align: right; }
+  .food-kcal { font-size: 14px; font-weight: 600; font-family: 'DM Mono', monospace; }
+  .food-qty { font-size: 12px; color: var(--text2); }
+  .food-delete {
+    background: rgba(255,85,85,0.1);
+    border: none;
+    color: var(--red);
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-left: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* FAB */
+  .fab {
+    position: fixed;
+    bottom: calc(74px + var(--safe-bottom));
+    right: 20px;
+    width: 56px; height: 56px;
+    background: var(--accent);
+    border: none;
+    border-radius: 18px;
+    font-size: 26px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 24px rgba(200,240,96,0.3);
+    transition: transform 0.15s, box-shadow 0.15s;
+    z-index: 99;
+  }
+  .fab:active { transform: scale(0.93); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 200;
+    display: none;
+    align-items: flex-end;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--bg2);
+    border-radius: 24px 24px 0 0;
+    border: 1px solid var(--border);
+    border-bottom: none;
+    width: 100%;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 20px 20px calc(20px + var(--safe-bottom));
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  .modal-handle {
+    width: 36px; height: 4px;
+    background: var(--bg4);
+    border-radius: 2px;
+    margin: 0 auto 20px;
+  }
+  .modal-title { font-size: 20px; font-weight: 600; margin-bottom: 20px; }
+
+  /* FORMS */
+  .form-group { margin-bottom: 14px; }
+  .form-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .form-input, .form-select {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: border-color 0.2s;
+  }
+  .form-input:focus, .form-select:focus { border-color: var(--accent); }
+  .form-input::placeholder { color: var(--text3); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+  /* BUTTONS */
+  .btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: var(--radius-sm);
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn:active { opacity: 0.85; transform: scale(0.98); }
+  .btn-primary { background: var(--accent); color: #0d0d0d; }
+  .btn-secondary { background: var(--bg3); color: var(--text); border: 1px solid var(--border); }
+  .btn-danger { background: rgba(255,85,85,0.15); color: var(--red); }
+  .btn + .btn { margin-top: 8px; }
+
+  /* OFF link input */
+  .off-section {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    margin-bottom: 14px;
+  }
+  .off-title { font-size: 13px; font-weight: 500; margin-bottom: 8px; }
+  .off-desc { font-size: 12px; color: var(--text2); margin-bottom: 10px; line-height: 1.4; }
+  .off-row { display: flex; gap: 8px; }
+  .off-row .form-input { flex: 1; }
+  .off-btn {
+    background: var(--accent);
+    color: #0d0d0d;
+    border: none;
+    border-radius: 8px;
+    padding: 0 14px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* DIVIDER */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 16px 0;
+    color: var(--text3);
+    font-size: 12px;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* FOODS LIBRARY */
+  .food-lib-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .food-lib-item:last-child { border-bottom: none; }
+  .food-lib-info .food-name { font-size: 14px; }
+  .food-lib-info .food-brand { font-size: 12px; color: var(--text2); }
+  .food-lib-kcal { font-size: 13px; font-family: 'DM Mono', monospace; color: var(--text2); }
+  .food-lib-arrow { color: var(--text3); margin-left: 8px; }
+
+  /* SEARCH */
+  .search-wrap { position: relative; margin-bottom: 16px; }
+  .search-input {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px 12px 40px;
+    color: var(--text);
+    font-size: 15px;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+  }
+  .search-icon {
+    position: absolute;
+    left: 12px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--text3);
+    font-size: 16px;
+  }
+
+  /* PROFILE / SETTINGS */
+  .setting-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .setting-item:last-child { border-bottom: none; }
+  .setting-label { font-size: 15px; }
+  .setting-val { font-size: 15px; color: var(--text2); font-family: 'DM Mono', monospace; }
+
+  /* NOTIF TIMES */
+  .notif-time {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .notif-time:last-child { border-bottom: none; }
+  .notif-time input[type=time] {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 15px;
+    outline: none;
+  }
+  .notif-del {
+    background: none;
+    border: none;
+    color: var(--red);
+    font-size: 18px;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  /* MACRO DETAIL */
+  .macro-detail-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 0; border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .macro-detail-row:last-child { border-bottom: none; }
+
+  /* ONBOARDING */
+  #onboarding {
+    position: fixed; inset: 0;
+    background: var(--bg);
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    padding: 40px 24px calc(40px + var(--safe-bottom));
+    overflow-y: auto;
+  }
+  .onboarding-logo {
+    font-size: 36px;
+    font-weight: 600;
+    letter-spacing: -1px;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .onboarding-tagline { color: var(--text2); font-size: 16px; margin-bottom: 40px; }
+  .onboarding-section { margin-bottom: 24px; }
+  .onboarding-section-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    top: calc(20px + var(--safe-top));
+    left: 50%; transform: translateX(-50%);
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 500;
+    z-index: 9999;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  /* EMPTY STATE */
+  .empty {
+    text-align: center;
+    padding: 32px 16px;
+    color: var(--text3);
+  }
+  .empty-icon { font-size: 36px; margin-bottom: 8px; }
+  .empty-text { font-size: 14px; }
+
+  /* BADGE */
+  .badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  /* INSTALL BANNER */
+  .install-banner {
+    background: rgba(200,240,96,0.08);
+    border: 1px solid rgba(200,240,96,0.2);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text2);
+    display: none;
+  }
+  .install-banner strong { color: var(--accent); }
+  .install-banner.show { display: block; }
+
+  /* LOADING */
+  .loading {
+    display: flex; align-items: center; gap: 8px;
+    color: var(--text2); font-size: 13px; padding: 8px 0;
+  }
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  select option { background: #1f1f1f; }
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ONBOARDING -->
+<div id="onboarding">
+  <div class="onboarding-logo">NutriTrack</div>
+  <div class="onboarding-tagline">Suis ta nutrition quotidienne</div>
+
+  <div class="onboarding-section">
+    <div class="onboarding-section-title">👤 Ton profil</div>
+    <div class="form-group">
+      <label class="form-label">Prénom</label>
+      <input class="form-input" id="ob-name" placeholder="Ex : Mario" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Âge</label>
+        <input class="form-input" id="ob-age" type="number" placeholder="28" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Sexe</label>
+        <select class="form-select" id="ob-sex">
+          <option value="m">Homme</option>
+          <option value="f">Femme</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Taille (cm)</label>
+        <input class="form-input" id="ob-height" type="number" placeholder="180" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Poids (kg)</label>
+        <input class="form-input" id="ob-weight" type="number" placeholder="75" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Niveau d'activité</label>
+      <select class="form-select" id="ob-activity">
+        <option value="1.2">Sédentaire (peu ou pas de sport)</option>
+        <option value="1.375">Légèrement actif (1-3x/sem)</option>
+        <option value="1.55" selected>Modérément actif (3-5x/sem)</option>
+        <option value="1.725">Très actif (6-7x/sem)</option>
+        <option value="1.9">Extrêmement actif (2x/jour)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Objectif</label>
+      <select class="form-select" id="ob-goal">
+        <option value="deficit">Perte de poids (déficit)</option>
+        <option value="maintain">Maintien du poids</option>
+        <option value="surplus">Prise de masse (surplus)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="onboarding-section">
+    <div class="onboarding-section-title">🔔 Rappels repas</div>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:12px;">
+      Choisis tes heures de rappel pour ne pas oublier de renseigner tes repas.<br>
+      <em style="font-size:12px;">(Les notifications se font via des alertes dans l'app sur iPhone)</em>
+    </p>
+    <div id="ob-notif-list">
+      <div class="notif-time">
+        <input type="time" value="08:00" class="ob-notif-input" />
+        <button class="notif-del" onclick="removeNotifRow(this)">×</button>
+      </div>
+      <div class="notif-time">
+        <input type="time" value="13:00" class="ob-notif-input" />
+        <button class="notif-del" onclick="removeNotifRow(this)">×</button>
+      </div>
+      <div class="notif-time">
+        <input type="time" value="20:00" class="ob-notif-input" />
+        <button class="notif-del" onclick="removeNotifRow(this)">×</button>
+      </div>
+    </div>
+    <button class="btn btn-secondary" style="margin-top:10px" onclick="addNotifRow()">+ Ajouter un rappel</button>
+  </div>
+
+  <button class="btn btn-primary" onclick="saveOnboarding()">Commencer →</button>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" style="display:none">
+
+  <!-- SCREENS -->
+
+  <!-- DASHBOARD -->
+  <div class="screen active" id="screen-home">
+    <div class="screen-header">
+      <div class="screen-title" id="dashboard-greeting">Bonjour 👋</div>
+      <div class="screen-sub" id="dashboard-date"></div>
+    </div>
+
+    <div class="install-banner" id="install-banner">
+      📱 <strong>Installer sur ton iPhone :</strong> appuie sur le bouton Partager dans Safari, puis "Sur l'écran d'accueil"
+    </div>
+
+    <!-- Calories ring -->
+    <div class="card">
+      <div class="card-title">Calories du jour</div>
+      <div class="calorie-ring-wrap">
+        <div class="calorie-ring">
+          <svg width="120" height="120" viewBox="0 0 120 120">
+            <circle class="ring-bg" cx="60" cy="60" r="52"/>
+            <circle class="ring-fill" id="ring-fill" cx="60" cy="60" r="52"
+              stroke-dasharray="326.7"
+              stroke-dashoffset="326.7"
+              stroke="var(--accent)"/>
+          </svg>
+          <div class="ring-center">
+            <div class="ring-kcal" id="ring-kcal">0</div>
+            <div class="ring-label">kcal</div>
+          </div>
+        </div>
+        <div class="calorie-info">
+          <div class="cal-row">
+            <div class="cal-row-label">Objectif</div>
+            <div class="cal-row-val" id="cal-target">—</div>
+          </div>
+          <div class="cal-row">
+            <div class="cal-row-label">Restant</div>
+            <div class="cal-row-val" id="cal-remaining">—</div>
+          </div>
+          <div id="cal-status-badge"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Macros -->
+    <div class="card">
+      <div class="card-title">Macronutriments</div>
+      <div class="macro-grid">
+        <div class="macro-item">
+          <div class="macro-name">Protéines</div>
+          <div class="macro-val" id="m-prot">0<span>g</span></div>
+          <div class="macro-bar-bg"><div class="macro-bar" id="mb-prot" style="width:0%;background:var(--accent)"></div></div>
+        </div>
+        <div class="macro-item">
+          <div class="macro-name">Glucides</div>
+          <div class="macro-val" id="m-carbs">0<span>g</span></div>
+          <div class="macro-bar-bg"><div class="macro-bar" id="mb-carbs" style="width:0%;background:var(--blue)"></div></div>
+        </div>
+        <div class="macro-item">
+          <div class="macro-name">Lipides</div>
+          <div class="macro-val" id="m-fat">0<span>g</span></div>
+          <div class="macro-bar-bg"><div class="macro-bar" id="mb-fat" style="width:0%;background:var(--orange)"></div></div>
+        </div>
+        <div class="macro-item">
+          <div class="macro-name">Fibres</div>
+          <div class="macro-val" id="m-fiber">0<span>g</span></div>
+          <div class="macro-bar-bg"><div class="macro-bar" id="mb-fiber" style="width:0%;background:var(--purple)"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Meals -->
+    <div class="card">
+      <div class="card-title">Repas du jour</div>
+      <div id="meals-container">
+        <div class="empty">
+          <div class="empty-icon">🍽️</div>
+          <div class="empty-text">Aucun aliment enregistré — appuie sur + pour commencer</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Metabolism info -->
+    <div class="card">
+      <div class="card-title">Métabolisme</div>
+      <div id="metabolism-info" class="macro-detail-row" style="display:flex;flex-direction:column;gap:8px;padding:4px 0"></div>
+    </div>
+  </div>
+
+  <!-- ALIMENTS -->
+  <div class="screen" id="screen-foods">
+    <div class="screen-header">
+      <div class="screen-title">Aliments</div>
+      <div class="screen-sub">Ta bibliothèque personnelle</div>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" id="food-search" placeholder="Rechercher un aliment..." oninput="renderFoodLib()" />
+    </div>
+    <div class="card" style="padding:8px 16px">
+      <div id="food-lib-list"></div>
+    </div>
+    <button class="btn btn-primary" onclick="openAddFoodModal()">+ Ajouter un aliment</button>
+  </div>
+
+  <!-- HISTORIQUE -->
+  <div class="screen" id="screen-history">
+    <div class="screen-header">
+      <div class="screen-title">Historique</div>
+      <div class="screen-sub">Tes derniers jours</div>
+    </div>
+    <div id="history-list"></div>
+  </div>
+
+  <!-- PROFIL -->
+  <div class="screen" id="screen-profile">
+    <div class="screen-header">
+      <div class="screen-title">Profil</div>
+      <div class="screen-sub">Paramètres et notifications</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Informations</div>
+      <div id="profile-info"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Métabolisme calculé</div>
+      <div id="profile-metabolism"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Rappels repas</div>
+      <div id="profile-notifs-list"></div>
+      <button class="btn btn-secondary" style="margin-top:10px" onclick="addProfileNotifRow()">+ Ajouter un rappel</button>
+      <button class="btn btn-primary" style="margin-top:8px" onclick="saveProfileNotifs()">Enregistrer les rappels</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Modifier le profil</div>
+      <button class="btn btn-secondary" onclick="openEditProfile()">Modifier mes infos</button>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <button class="nav-btn active" onclick="switchScreen('home',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Accueil
+    </button>
+    <button class="nav-btn" onclick="switchScreen('foods',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      Aliments
+    </button>
+    <button class="nav-btn" onclick="switchScreen('history',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Historique
+    </button>
+    <button class="nav-btn" onclick="switchScreen('profile',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Profil
+    </button>
+  </nav>
+
+  <!-- FAB -->
+  <button class="fab" onclick="openLogModal()">＋</button>
+</div>
+
+<!-- MODAL: LOG FOOD -->
+<div class="modal-overlay" id="modal-log">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Ajouter un aliment</div>
+
+    <div class="form-group">
+      <label class="form-label">Repas</label>
+      <select class="form-select" id="log-meal">
+        <option value="Petit-déjeuner">Petit-déjeuner</option>
+        <option value="Déjeuner">Déjeuner</option>
+        <option value="Dîner">Dîner</option>
+        <option value="Collation">Collation</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Choisir depuis ma bibliothèque</label>
+      <select class="form-select" id="log-from-lib" onchange="autofillFromLib(this.value)">
+        <option value="">— Sélectionner un aliment —</option>
+      </select>
+    </div>
+
+    <div class="divider">ou saisir manuellement</div>
+
+    <div class="form-group">
+      <label class="form-label">Nom de l'aliment *</label>
+      <input class="form-input" id="log-name" placeholder="Ex : Poulet grillé" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Marque (optionnel)</label>
+      <input class="form-input" id="log-brand" placeholder="Ex : Herta, Casino..." />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Quantité (g)</label>
+        <input class="form-input" id="log-qty" type="number" placeholder="100" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Kcal / 100g *</label>
+        <input class="form-input" id="log-kcal" type="number" placeholder="165" />
+      </div>
+    </div>
+    <div class="form-row-3">
+      <div class="form-group">
+        <label class="form-label">Prot (g/100)</label>
+        <input class="form-input" id="log-prot" type="number" placeholder="31" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Glu (g/100)</label>
+        <input class="form-input" id="log-carbs" type="number" placeholder="0" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Lip (g/100)</label>
+        <input class="form-input" id="log-fat" type="number" placeholder="3.6" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Fibres (g/100)</label>
+      <input class="form-input" id="log-fiber" type="number" placeholder="0" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" style="display:flex;align-items:center;gap:8px">
+        <input type="checkbox" id="log-save-lib" style="width:16px;height:16px" checked />
+        Sauvegarder dans ma bibliothèque
+      </label>
+    </div>
+
+    <button class="btn btn-primary" onclick="logFood()">Enregistrer</button>
+    <button class="btn btn-secondary" onclick="closeModal('modal-log')">Annuler</button>
+  </div>
+</div>
+
+<!-- MODAL: ADD FOOD TO LIBRARY -->
+<div class="modal-overlay" id="modal-add-food">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Ajouter à la bibliothèque</div>
+
+    <div class="off-section">
+      <div class="off-title">🔗 Importer via Open Food Facts</div>
+      <div class="off-desc">
+        Recherche ton aliment sur <strong>fr.openfoodfacts.org</strong>, ouvre la page du produit, copie le code-barres (13 chiffres visible dans l'URL ou sur la page), puis colle-le ci-dessous.
+      </div>
+      <div class="off-row">
+        <input class="form-input" id="off-barcode" placeholder="Code-barres (ex: 3017620422003)" type="number" />
+        <button class="off-btn" onclick="fetchOFF()">Importer</button>
+      </div>
+      <div id="off-loading" style="display:none" class="loading"><div class="spinner"></div> Récupération en cours...</div>
+      <div id="off-result" style="margin-top:8px;font-size:13px;color:var(--text2)"></div>
+    </div>
+
+    <div class="divider">ou saisir manuellement</div>
+
+    <div class="form-group">
+      <label class="form-label">Nom *</label>
+      <input class="form-input" id="af-name" placeholder="Ex : Yaourt nature" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Marque</label>
+      <input class="form-input" id="af-brand" placeholder="Ex : Danone" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Kcal / 100g *</label>
+        <input class="form-input" id="af-kcal" type="number" placeholder="59" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Protéines (g)</label>
+        <input class="form-input" id="af-prot" type="number" placeholder="4.3" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Glucides (g)</label>
+        <input class="form-input" id="af-carbs" type="number" placeholder="5.2" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Lipides (g)</label>
+        <input class="form-input" id="af-fat" type="number" placeholder="3.1" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Fibres (g)</label>
+      <input class="form-input" id="af-fiber" type="number" placeholder="0" />
+    </div>
+
+    <button class="btn btn-primary" onclick="saveToLibrary()">Sauvegarder</button>
+    <button class="btn btn-secondary" onclick="closeModal('modal-add-food')">Annuler</button>
+  </div>
+</div>
+
+<!-- MODAL: EDIT PROFILE -->
+<div class="modal-overlay" id="modal-edit-profile">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Modifier le profil</div>
+    <div class="form-group">
+      <label class="form-label">Prénom</label>
+      <input class="form-input" id="ep-name" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Âge</label>
+        <input class="form-input" id="ep-age" type="number" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Sexe</label>
+        <select class="form-select" id="ep-sex">
+          <option value="m">Homme</option>
+          <option value="f">Femme</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Taille (cm)</label>
+        <input class="form-input" id="ep-height" type="number" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Poids (kg)</label>
+        <input class="form-input" id="ep-weight" type="number" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Activité</label>
+      <select class="form-select" id="ep-activity">
+        <option value="1.2">Sédentaire</option>
+        <option value="1.375">Légèrement actif</option>
+        <option value="1.55">Modérément actif</option>
+        <option value="1.725">Très actif</option>
+        <option value="1.9">Extrêmement actif</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Objectif</label>
+      <select class="form-select" id="ep-goal">
+        <option value="deficit">Perte de poids</option>
+        <option value="maintain">Maintien</option>
+        <option value="surplus">Prise de masse</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" onclick="saveEditProfile()">Enregistrer</button>
+    <button class="btn btn-secondary" onclick="closeModal('modal-edit-profile')">Annuler</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+let state = {
+  profile: null,
+  foodLib: [],
+  logs: {},        // { "YYYY-MM-DD": [ {name,brand,meal,qty,kcal,prot,carbs,fat,fiber,...} ] }
+  notifTimes: [],
+  currentDate: todayStr()
+};
+
+function todayStr() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function save() {
+  localStorage.setItem('nutritrack_v2', JSON.stringify(state));
+}
+
+function load() {
+  try {
+    const d = localStorage.getItem('nutritrack_v2');
+    if (d) state = JSON.parse(d);
+  } catch(e) {}
+}
+
+// ============================================================
+// METABOLISM
+// ============================================================
+function calcBMR(p) {
+  // Mifflin-St Jeor
+  if (p.sex === 'm') return 10 * p.weight + 6.25 * p.height - 5 * p.age + 5;
+  return 10 * p.weight + 6.25 * p.height - 5 * p.age - 161;
+}
+
+function calcTDEE(p) {
+  return Math.round(calcBMR(p) * parseFloat(p.activity));
+}
+
+function calcTarget(p) {
+  const tdee = calcTDEE(p);
+  if (p.goal === 'deficit') return tdee - 400;
+  if (p.goal === 'surplus') return tdee + 300;
+  return tdee;
+}
+
+function macroTargets(p) {
+  // protein ~2g/kg, fat ~25%, rest carbs
+  const target = calcTarget(p);
+  const prot = Math.round(p.weight * 2);
+  const fat = Math.round((target * 0.25) / 9);
+  const carbs = Math.round((target - prot * 4 - fat * 9) / 4);
+  const fiber = 25;
+  return { prot, fat, carbs, fiber };
+}
+
+// ============================================================
+// ONBOARDING
+// ============================================================
+function removeNotifRow(btn) {
+  btn.parentElement.remove();
+}
+
+function addNotifRow(val = '') {
+  const list = document.getElementById('ob-notif-list');
+  const div = document.createElement('div');
+  div.className = 'notif-time';
+  div.innerHTML = `<input type="time" value="${val || '12:00'}" class="ob-notif-input" /><button class="notif-del" onclick="removeNotifRow(this)">×</button>`;
+  list.appendChild(div);
+}
+
+function saveOnboarding() {
+  const name = document.getElementById('ob-name').value.trim();
+  const age = parseInt(document.getElementById('ob-age').value);
+  const sex = document.getElementById('ob-sex').value;
+  const height = parseFloat(document.getElementById('ob-height').value);
+  const weight = parseFloat(document.getElementById('ob-weight').value);
+  const activity = document.getElementById('ob-activity').value;
+  const goal = document.getElementById('ob-goal').value;
+
+  if (!name || !age || !height || !weight) {
+    showToast('⚠️ Remplis tous les champs obligatoires');
+    return;
+  }
+
+  state.profile = { name, age, sex, height, weight, activity, goal };
+  state.notifTimes = Array.from(document.querySelectorAll('.ob-notif-input')).map(i => i.value);
+
+  save();
+  document.getElementById('onboarding').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  renderDashboard();
+  renderProfile();
+  scheduleNotifications();
+  showInstallBanner();
+  showToast(`Bienvenue ${name} ! 🎉`);
+}
+
+// ============================================================
+// SCREEN NAV
+// ============================================================
+function switchScreen(name, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  if (name === 'foods') renderFoodLib();
+  if (name === 'history') renderHistory();
+  if (name === 'profile') renderProfile();
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function renderDashboard() {
+  if (!state.profile) return;
+  const p = state.profile;
+  const date = state.currentDate;
+  const logs = state.logs[date] || [];
+
+  // Date
+  const days = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+  const months = ['jan','fév','mar','avr','mai','jun','jul','aoû','sep','oct','nov','déc'];
+  const d = new Date(date + 'T12:00:00');
+  const isToday = date === todayStr();
+  document.getElementById('dashboard-date').textContent =
+    (isToday ? "Aujourd'hui — " : '') + days[d.getDay()] + ' ' + d.getDate() + ' ' + months[d.getMonth()];
+
+  // Greeting
+  const h = new Date().getHours();
+  const gr = h < 12 ? 'Bonjour' : h < 18 ? 'Bonne après-midi' : 'Bonsoir';
+  document.getElementById('dashboard-greeting').textContent = `${gr}, ${p.name} 👋`;
+
+  // Totals
+  const totals = calcTotals(logs);
+  const target = calcTarget(p);
+  const tdee = calcTDEE(p);
+  const bmr = Math.round(calcBMR(p));
+  const mt = macroTargets(p);
+
+  // Ring
+  const pct = Math.min(totals.kcal / target, 1);
+  const circ = 2 * Math.PI * 52;
+  const offset = circ * (1 - pct);
+  const ring = document.getElementById('ring-fill');
+  ring.style.strokeDashoffset = offset;
+  ring.style.stroke = pct > 1 ? 'var(--red)' : pct > 0.85 ? 'var(--orange)' : 'var(--accent)';
+  document.getElementById('ring-kcal').textContent = Math.round(totals.kcal);
+
+  document.getElementById('cal-target').textContent = target + ' kcal';
+  const rem = target - Math.round(totals.kcal);
+  document.getElementById('cal-remaining').textContent = (rem >= 0 ? '+' : '') + rem + ' kcal';
+
+  // Status badge
+  const badgeEl = document.getElementById('cal-status-badge');
+  if (Math.abs(rem) < 100) {
+    badgeEl.innerHTML = `<span class="cal-status status-balanced">⚖️ Équilibré</span>`;
+  } else if (rem > 0) {
+    badgeEl.innerHTML = `<span class="cal-status status-deficit">↓ Déficit</span>`;
+  } else {
+    badgeEl.innerHTML = `<span class="cal-status status-surplus">↑ Surplus</span>`;
+  }
+
+  // Macros
+  document.getElementById('m-prot').innerHTML = Math.round(totals.prot) + '<span>g</span>';
+  document.getElementById('m-carbs').innerHTML = Math.round(totals.carbs) + '<span>g</span>';
+  document.getElementById('m-fat').innerHTML = Math.round(totals.fat) + '<span>g</span>';
+  document.getElementById('m-fiber').innerHTML = Math.round(totals.fiber) + '<span>g</span>';
+  document.getElementById('mb-prot').style.width = Math.min(100, (totals.prot / mt.prot) * 100) + '%';
+  document.getElementById('mb-carbs').style.width = Math.min(100, (totals.carbs / mt.carbs) * 100) + '%';
+  document.getElementById('mb-fat').style.width = Math.min(100, (totals.fat / mt.fat) * 100) + '%';
+  document.getElementById('mb-fiber').style.width = Math.min(100, (totals.fiber / mt.fiber) * 100) + '%';
+
+  // Meals
+  renderMeals(logs);
+
+  // Metabolism
+  const goalLabel = { deficit: 'Perte de poids', maintain: 'Maintien', surplus: 'Prise de masse' };
+  document.getElementById('metabolism-info').innerHTML = `
+    <div class="macro-detail-row"><span>MB (Mifflin-St Jeor)</span><span style="font-family:'DM Mono',monospace">${bmr} kcal</span></div>
+    <div class="macro-detail-row"><span>TDEE (dépense totale)</span><span style="font-family:'DM Mono',monospace">${tdee} kcal</span></div>
+    <div class="macro-detail-row"><span>Objectif calorique</span><span style="font-family:'DM Mono',monospace">${target} kcal</span></div>
+    <div class="macro-detail-row"><span>Mode</span><span>${goalLabel[p.goal]}</span></div>
+  `;
+}
+
+function calcTotals(logs) {
+  return logs.reduce((acc, item) => {
+    const f = item.qty / 100;
+    acc.kcal += (item.kcal || 0) * f;
+    acc.prot += (item.prot || 0) * f;
+    acc.carbs += (item.carbs || 0) * f;
+    acc.fat += (item.fat || 0) * f;
+    acc.fiber += (item.fiber || 0) * f;
+    return acc;
+  }, { kcal: 0, prot: 0, carbs: 0, fat: 0, fiber: 0 });
+}
+
+function renderMeals(logs) {
+  const container = document.getElementById('meals-container');
+  if (!logs || logs.length === 0) {
+    container.innerHTML = `<div class="empty"><div class="empty-icon">🍽️</div><div class="empty-text">Aucun aliment enregistré — appuie sur + pour commencer</div></div>`;
+    return;
+  }
+
+  const mealOrder = ['Petit-déjeuner','Déjeuner','Dîner','Collation'];
+  const byMeal = {};
+  logs.forEach((item, idx) => {
+    if (!byMeal[item.meal]) byMeal[item.meal] = [];
+    byMeal[item.meal].push({ ...item, _idx: idx });
+  });
+
+  let html = '';
+  mealOrder.forEach(meal => {
+    if (!byMeal[meal]) return;
+    const items = byMeal[meal];
+    const mealKcal = items.reduce((a, i) => a + (i.kcal || 0) * i.qty / 100, 0);
+    html += `<div class="meal-section">
+      <div class="meal-header">
+        <div class="meal-name">${meal}</div>
+        <div class="meal-kcal">${Math.round(mealKcal)} kcal</div>
+      </div>`;
+    items.forEach(item => {
+      const kcal = Math.round((item.kcal || 0) * item.qty / 100);
+      html += `<div class="food-item">
+        <div>
+          <div class="food-name">${item.name}</div>
+          ${item.brand ? `<div class="food-brand">${item.brand}</div>` : ''}
+        </div>
+        <div class="food-right">
+          <div class="food-kcal">${kcal} kcal</div>
+          <div class="food-qty">${item.qty}g</div>
+        </div>
+        <button class="food-delete" onclick="deleteLog('${state.currentDate}',${item._idx})">×</button>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+  container.innerHTML = html;
+}
+
+// Date navigation
+function navigateDate(dir) {
+  const d = new Date(state.currentDate + 'T12:00:00');
+  d.setDate(d.getDate() + dir);
+  state.currentDate = d.toISOString().split('T')[0];
+  renderDashboard();
+}
+
+// ============================================================
+// LOG FOOD
+// ============================================================
+function openLogModal() {
+  // populate library select
+  const sel = document.getElementById('log-from-lib');
+  sel.innerHTML = '<option value="">— Sélectionner un aliment —</option>';
+  state.foodLib.forEach((f, i) => {
+    sel.innerHTML += `<option value="${i}">${f.name}${f.brand ? ' ('+f.brand+')' : ''}</option>`;
+  });
+  // clear fields
+  ['log-name','log-brand','log-qty','log-kcal','log-prot','log-carbs','log-fat','log-fiber'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('log-from-lib').value = '';
+  document.getElementById('modal-log').classList.add('open');
+}
+
+function autofillFromLib(idx) {
+  if (idx === '') return;
+  const f = state.foodLib[parseInt(idx)];
+  if (!f) return;
+  document.getElementById('log-name').value = f.name;
+  document.getElementById('log-brand').value = f.brand || '';
+  document.getElementById('log-kcal').value = f.kcal;
+  document.getElementById('log-prot').value = f.prot || '';
+  document.getElementById('log-carbs').value = f.carbs || '';
+  document.getElementById('log-fat').value = f.fat || '';
+  document.getElementById('log-fiber').value = f.fiber || '';
+}
+
+function logFood() {
+  const name = document.getElementById('log-name').value.trim();
+  const qty = parseFloat(document.getElementById('log-qty').value);
+  const kcal = parseFloat(document.getElementById('log-kcal').value);
+
+  if (!name || !qty || !kcal) {
+    showToast('⚠️ Nom, quantité et calories sont obligatoires');
+    return;
+  }
+
+  const entry = {
+    name,
+    brand: document.getElementById('log-brand').value.trim(),
+    meal: document.getElementById('log-meal').value,
+    qty,
+    kcal,
+    prot: parseFloat(document.getElementById('log-prot').value) || 0,
+    carbs: parseFloat(document.getElementById('log-carbs').value) || 0,
+    fat: parseFloat(document.getElementById('log-fat').value) || 0,
+    fiber: parseFloat(document.getElementById('log-fiber').value) || 0,
+    ts: Date.now()
+  };
+
+  const date = state.currentDate;
+  if (!state.logs[date]) state.logs[date] = [];
+  state.logs[date].push(entry);
+
+  // Save to lib if checked
+  if (document.getElementById('log-save-lib').checked) {
+    const exists = state.foodLib.find(f => f.name.toLowerCase() === name.toLowerCase());
+    if (!exists) {
+      state.foodLib.push({ name: entry.name, brand: entry.brand, kcal: entry.kcal, prot: entry.prot, carbs: entry.carbs, fat: entry.fat, fiber: entry.fiber });
+    }
+  }
+
+  save();
+  closeModal('modal-log');
+  renderDashboard();
+  showToast(`✅ ${name} ajouté !`);
+}
+
+function deleteLog(date, idx) {
+  state.logs[date].splice(idx, 1);
+  save();
+  renderDashboard();
+  showToast('Supprimé');
+}
+
+// ============================================================
+// FOOD LIBRARY
+// ============================================================
+function openAddFoodModal() {
+  ['af-name','af-brand','af-kcal','af-prot','af-carbs','af-fat','af-fiber','off-barcode'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('off-result').textContent = '';
+  document.getElementById('modal-add-food').classList.add('open');
+}
+
+function renderFoodLib() {
+  const q = (document.getElementById('food-search')?.value || '').toLowerCase();
+  const list = document.getElementById('food-lib-list');
+  const filtered = state.foodLib.filter(f =>
+    f.name.toLowerCase().includes(q) || (f.brand || '').toLowerCase().includes(q)
+  );
+  if (filtered.length === 0) {
+    list.innerHTML = `<div class="empty"><div class="empty-icon">📦</div><div class="empty-text">Aucun aliment — commence par en ajouter !</div></div>`;
+    return;
+  }
+  list.innerHTML = filtered.map((f, i) => `
+    <div class="food-lib-item" onclick="prefillLogFromLib(${i})">
+      <div class="food-lib-info">
+        <div class="food-name">${f.name}</div>
+        ${f.brand ? `<div class="food-brand">${f.brand}</div>` : ''}
+      </div>
+      <div style="display:flex;align-items:center">
+        <div class="food-lib-kcal">${f.kcal} kcal/100g</div>
+        <button onclick="event.stopPropagation();deleteFoodLib(${i})" style="background:none;border:none;color:var(--red);font-size:18px;padding:4px 8px;cursor:pointer">×</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function prefillLogFromLib(idx) {
+  const f = state.foodLib[idx];
+  openLogModal();
+  setTimeout(() => {
+    document.getElementById('log-name').value = f.name;
+    document.getElementById('log-brand').value = f.brand || '';
+    document.getElementById('log-kcal').value = f.kcal;
+    document.getElementById('log-prot').value = f.prot || '';
+    document.getElementById('log-carbs').value = f.carbs || '';
+    document.getElementById('log-fat').value = f.fat || '';
+    document.getElementById('log-fiber').value = f.fiber || '';
+    const sel = document.getElementById('log-from-lib');
+    for (let i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].value == idx) { sel.value = idx; break; }
+    }
+  }, 50);
+  switchScreen('home', document.querySelector('.nav-btn'));
+}
+
+function deleteFoodLib(idx) {
+  state.foodLib.splice(idx, 1);
+  save();
+  renderFoodLib();
+  showToast('Aliment supprimé');
+}
+
+function saveToLibrary() {
+  const name = document.getElementById('af-name').value.trim();
+  const kcal = parseFloat(document.getElementById('af-kcal').value);
+  if (!name || !kcal) { showToast('⚠️ Nom et calories obligatoires'); return; }
+
+  const exists = state.foodLib.find(f => f.name.toLowerCase() === name.toLowerCase());
+  if (exists) { showToast('Aliment déjà dans la bibliothèque'); return; }
+
+  state.foodLib.push({
+    name,
+    brand: document.getElementById('af-brand').value.trim(),
+    kcal,
+    prot: parseFloat(document.getElementById('af-prot').value) || 0,
+    carbs: parseFloat(document.getElementById('af-carbs').value) || 0,
+    fat: parseFloat(document.getElementById('af-fat').value) || 0,
+    fiber: parseFloat(document.getElementById('af-fiber').value) || 0
+  });
+  save();
+  closeModal('modal-add-food');
+  renderFoodLib();
+  showToast(`✅ ${name} ajouté à la bibliothèque`);
+}
+
+// Open Food Facts
+async function fetchOFF() {
+  const code = document.getElementById('off-barcode').value.trim();
+  if (!code) { showToast('⚠️ Entre un code-barres'); return; }
+
+  document.getElementById('off-loading').style.display = 'flex';
+  document.getElementById('off-result').textContent = '';
+
+  try {
+    const url = `https://world.openfoodfacts.org/api/v0/product/${code}.json`;
+    const resp = await fetch(url);
+    const data = await resp.json();
+
+    document.getElementById('off-loading').style.display = 'none';
+
+    if (data.status !== 1) {
+      document.getElementById('off-result').textContent = '❌ Produit non trouvé. Vérifie le code-barres.';
+      return;
+    }
+
+    const p = data.product;
+    const n = p.nutriments || {};
+    const name = p.product_name_fr || p.product_name || '';
+    const brand = p.brands || '';
+    const kcal = Math.round(n['energy-kcal_100g'] || n['energy-kcal'] || 0);
+    const prot = parseFloat((n.proteins_100g || 0).toFixed(1));
+    const carbs = parseFloat((n.carbohydrates_100g || 0).toFixed(1));
+    const fat = parseFloat((n.fat_100g || 0).toFixed(1));
+    const fiber = parseFloat((n.fiber_100g || 0).toFixed(1));
+
+    document.getElementById('af-name').value = name;
+    document.getElementById('af-brand').value = brand;
+    document.getElementById('af-kcal').value = kcal;
+    document.getElementById('af-prot').value = prot;
+    document.getElementById('af-carbs').value = carbs;
+    document.getElementById('af-fat').value = fat;
+    document.getElementById('af-fiber').value = fiber;
+
+    document.getElementById('off-result').innerHTML = `✅ <strong>${name}</strong> trouvé ! Vérifie les données ci-dessous avant de sauvegarder.`;
+  } catch(e) {
+    document.getElementById('off-loading').style.display = 'none';
+    document.getElementById('off-result').textContent = '❌ Erreur réseau. Essaie de nouveau.';
+  }
+}
+
+// ============================================================
+// HISTORY
+// ============================================================
+function renderHistory() {
+  const container = document.getElementById('history-list');
+  const dates = Object.keys(state.logs).filter(d => state.logs[d].length > 0).sort().reverse();
+
+  if (dates.length === 0) {
+    container.innerHTML = `<div class="empty"><div class="empty-icon">📅</div><div class="empty-text">Pas encore d'historique</div></div>`;
+    return;
+  }
+
+  const target = state.profile ? calcTarget(state.profile) : 2000;
+  const months = ['jan','fév','mar','avr','mai','jun','jul','aoû','sep','oct','nov','déc'];
+
+  container.innerHTML = dates.map(date => {
+    const logs = state.logs[date];
+    const t = calcTotals(logs);
+    const d = new Date(date + 'T12:00:00');
+    const diff = Math.round(target - t.kcal);
+    const isToday = date === todayStr();
+    const statusCls = Math.abs(diff) < 100 ? 'status-balanced' : diff > 0 ? 'status-deficit' : 'status-surplus';
+    const statusTxt = Math.abs(diff) < 100 ? 'Équilibré' : diff > 0 ? 'Déficit' : 'Surplus';
+    return `
+      <div class="card" onclick="goToDate('${date}')" style="cursor:pointer">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div>
+            <div style="font-size:15px;font-weight:500">${isToday ? "Aujourd'hui" : d.getDate()+' '+months[d.getMonth()]}</div>
+            <div style="font-size:12px;color:var(--text2)">${logs.length} aliment${logs.length>1?'s':''}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:20px;font-weight:600;font-family:'DM Mono',monospace">${Math.round(t.kcal)}</div>
+            <div style="font-size:11px;color:var(--text2)">kcal</div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-size:12px;color:var(--text2)">P:${Math.round(t.prot)}g G:${Math.round(t.carbs)}g L:${Math.round(t.fat)}g F:${Math.round(t.fiber)}g</div>
+          <span class="cal-status ${statusCls}" style="font-size:11px">${statusTxt} ${Math.abs(diff)}kcal</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function goToDate(date) {
+  state.currentDate = date;
+  switchScreen('home', document.querySelector('.nav-btn'));
+  renderDashboard();
+}
+
+// ============================================================
+// PROFILE
+// ============================================================
+function renderProfile() {
+  if (!state.profile) return;
+  const p = state.profile;
+  const bmr = Math.round(calcBMR(p));
+  const tdee = calcTDEE(p);
+  const target = calcTarget(p);
+  const actLabels = {'1.2':'Sédentaire','1.375':'Légèrement actif','1.55':'Modérément actif','1.725':'Très actif','1.9':'Extrêmement actif'};
+  const goalLabels = { deficit:'Perte de poids', maintain:'Maintien', surplus:'Prise de masse' };
+
+  document.getElementById('profile-info').innerHTML = `
+    <div class="setting-item"><span class="setting-label">Prénom</span><span class="setting-val">${p.name}</span></div>
+    <div class="setting-item"><span class="setting-label">Âge</span><span class="setting-val">${p.age} ans</span></div>
+    <div class="setting-item"><span class="setting-label">Taille</span><span class="setting-val">${p.height} cm</span></div>
+    <div class="setting-item"><span class="setting-label">Poids</span><span class="setting-val">${p.weight} kg</span></div>
+    <div class="setting-item"><span class="setting-label">Activité</span><span class="setting-val">${actLabels[p.activity]}</span></div>
+    <div class="setting-item"><span class="setting-label">Objectif</span><span class="setting-val">${goalLabels[p.goal]}</span></div>
+  `;
+
+  document.getElementById('profile-metabolism').innerHTML = `
+    <div class="setting-item"><span class="setting-label">Métabolisme de base (BMR)</span><span class="setting-val">${bmr} kcal</span></div>
+    <div class="setting-item"><span class="setting-label">Dépense totale (TDEE)</span><span class="setting-val">${tdee} kcal</span></div>
+    <div class="setting-item"><span class="setting-label">Objectif calorique</span><span class="setting-val">${target} kcal</span></div>
+  `;
+
+  // Notif list
+  renderProfileNotifs();
+}
+
+function renderProfileNotifs() {
+  const list = document.getElementById('profile-notifs-list');
+  list.innerHTML = state.notifTimes.map((t, i) => `
+    <div class="notif-time">
+      <input type="time" value="${t}" class="pn-time" id="pn-${i}" />
+      <button class="notif-del" onclick="removeProfileNotif(${i})">×</button>
+    </div>
+  `).join('');
+}
+
+function addProfileNotifRow() {
+  state.notifTimes.push('12:00');
+  renderProfileNotifs();
+}
+
+function removeProfileNotif(i) {
+  state.notifTimes.splice(i, 1);
+  renderProfileNotifs();
+}
+
+function saveProfileNotifs() {
+  state.notifTimes = Array.from(document.querySelectorAll('.pn-time')).map(i => i.value);
+  save();
+  scheduleNotifications();
+  showToast('✅ Rappels enregistrés');
+}
+
+function openEditProfile() {
+  const p = state.profile;
+  document.getElementById('ep-name').value = p.name;
+  document.getElementById('ep-age').value = p.age;
+  document.getElementById('ep-sex').value = p.sex;
+  document.getElementById('ep-height').value = p.height;
+  document.getElementById('ep-weight').value = p.weight;
+  document.getElementById('ep-activity').value = p.activity;
+  document.getElementById('ep-goal').value = p.goal;
+  document.getElementById('modal-edit-profile').classList.add('open');
+}
+
+function saveEditProfile() {
+  const p = state.profile;
+  p.name = document.getElementById('ep-name').value.trim() || p.name;
+  p.age = parseInt(document.getElementById('ep-age').value) || p.age;
+  p.sex = document.getElementById('ep-sex').value;
+  p.height = parseFloat(document.getElementById('ep-height').value) || p.height;
+  p.weight = parseFloat(document.getElementById('ep-weight').value) || p.weight;
+  p.activity = document.getElementById('ep-activity').value;
+  p.goal = document.getElementById('ep-goal').value;
+  save();
+  closeModal('modal-edit-profile');
+  renderProfile();
+  renderDashboard();
+  showToast('✅ Profil mis à jour');
+}
+
+// ============================================================
+// NOTIFICATIONS (via setInterval check)
+// ============================================================
+let notifInterval = null;
+
+function scheduleNotifications() {
+  if (notifInterval) clearInterval(notifInterval);
+  notifInterval = setInterval(checkNotifTime, 60000);
+  checkNotifTime();
+}
+
+function checkNotifTime() {
+  if (!state.notifTimes || state.notifTimes.length === 0) return;
+  const now = new Date();
+  const hhmm = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+
+  if (state.notifTimes.includes(hhmm)) {
+    const lastNotif = localStorage.getItem('nt_last_notif');
+    const key = todayStr() + '_' + hhmm;
+    if (lastNotif !== key) {
+      localStorage.setItem('nt_last_notif', key);
+      showToast('🍽️ N\'oublie pas de renseigner ton repas !');
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('NutriTrack 🍽️', { body: "N'oublie pas de renseigner ton repas !" });
+      }
+    }
+  }
+}
+
+// Request notif permission
+function requestNotifPermission() {
+  if ('Notification' in window && Notification.permission === 'default') {
+    Notification.requestPermission();
+  }
+}
+
+// ============================================================
+// INSTALL BANNER (iOS)
+// ============================================================
+function showInstallBanner() {
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone = window.navigator.standalone;
+  if (isIOS && !isStandalone) {
+    document.getElementById('install-banner').classList.add('show');
+  }
+}
+
+// ============================================================
+// MODALS
+// ============================================================
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+// Close on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('open');
+  });
+});
+
+// ============================================================
+// TOAST
+// ============================================================
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ============================================================
+// DATE NAV
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  // Add date nav buttons to dashboard
+  const header = document.querySelector('#screen-home .screen-header');
+  const nav = document.createElement('div');
+  nav.className = 'date-nav';
+  nav.innerHTML = `
+    <button class="date-nav-btn" onclick="navigateDate(-1)">‹</button>
+    <div id="date-nav-label" class="date-label"></div>
+    <button class="date-nav-btn" onclick="navigateDate(1)">›</button>
+  `;
+  header.appendChild(nav);
+  updateDateNavLabel();
+});
+
+function navigateDate(dir) {
+  const d = new Date(state.currentDate + 'T12:00:00');
+  d.setDate(d.getDate() + dir);
+  state.currentDate = d.toISOString().split('T')[0];
+  updateDateNavLabel();
+  renderDashboard();
+}
+
+function updateDateNavLabel() {
+  const el = document.getElementById('date-nav-label');
+  if (!el) return;
+  const isToday = state.currentDate === todayStr();
+  if (isToday) { el.textContent = "Aujourd'hui"; return; }
+  const d = new Date(state.currentDate + 'T12:00:00');
+  const months = ['jan','fév','mar','avr','mai','jun','jul','aoû','sep','oct','nov','déc'];
+  el.textContent = d.getDate() + ' ' + months[d.getMonth()];
+}
+
+// ============================================================
+// INIT
+// ============================================================
+load();
+
+if (state.profile) {
+  document.getElementById('onboarding').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  renderDashboard();
+  scheduleNotifications();
+  showInstallBanner();
+  requestNotifPermission();
+} else {
+  document.getElementById('onboarding').style.display = 'flex';
+}
+</script>
+</body>
+</html>
